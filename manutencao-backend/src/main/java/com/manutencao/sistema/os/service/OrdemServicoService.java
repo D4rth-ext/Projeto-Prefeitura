@@ -59,7 +59,7 @@ public class OrdemServicoService {
             throw new RegraNegocioException("O chamado só pode ser editado antes da triagem.");
         }
         acesso.conferirVersao(os, request.versao());
-        validarPreferenciaBackup(request.backupSolicitado(), request.escopoBackup());
+        validarPreferenciaBackup(request.categoria(), request.backupSolicitado(), request.escopoBackup());
         validarAnyDeskId(request.consegueAnyDesk(), request.anydeskId());
         os.editarSolicitacao(request.categoria(), request.descricaoProblema(), request.patrimonioInformado(),
                 request.computadorLiga(), request.temRede(), request.consegueAnyDesk(), request.anydeskId(), request.contato(),
@@ -88,7 +88,7 @@ public class OrdemServicoService {
         if (!setor.isAtivo()) {
             throw new RegraNegocioException("Não é possível abrir OS para um setor inativo.");
         }
-        validarPreferenciaBackup(request.backupSolicitado(), request.escopoBackup());
+        validarPreferenciaBackup(request.categoria(), request.backupSolicitado(), request.escopoBackup());
         validarAnyDeskId(request.consegueAnyDesk(), request.anydeskId());
 
         OrdemServico os = new OrdemServico(
@@ -127,7 +127,7 @@ public class OrdemServicoService {
         }
         OrdemServico os = new OrdemServico(setor, solicitante, solicitante,
                 request.categoria(), request.descricaoProblema());
-        validarPreferenciaBackup(request.backupSolicitado(), request.escopoBackup());
+        validarPreferenciaBackup(request.categoria(), request.backupSolicitado(), request.escopoBackup());
         validarAnyDeskId(request.consegueAnyDesk(), request.anydeskId());
         os.preencherAbertura(request.patrimonioInformado(), request.computadorLiga(),
                 request.temRede(), request.consegueAnyDesk(), request.anydeskId(), request.contato(), request.melhorHorario(),
@@ -241,9 +241,12 @@ public class OrdemServicoService {
         return solicitante;
     }
 
-    private void validarPreferenciaBackup(Boolean solicitado, String escopo) {
+    private void validarPreferenciaBackup(com.manutencao.sistema.os.domain.CategoriaOs categoria, Boolean solicitado, String escopo) {
         if (solicitado == null) {
             throw new RegraNegocioException("Informe se deseja solicitar backup.");
+        }
+        if (solicitado && !categoria.permiteBackup()) {
+            throw new RegraNegocioException("A solicitação de backup está disponível somente para problemas em computador.");
         }
         if (solicitado && (escopo == null || escopo.isBlank())) {
             throw new RegraNegocioException("Descreva quais dados ou pastas devem entrar no backup.");

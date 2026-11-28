@@ -473,6 +473,7 @@ h2 { font-size: 16px; line-height: 1.35; letter-spacing: -.01em; font-weight: 70
 }
 :root[data-theme="dark"] .os-description { color: var(--text-primary); }
 .theme-toggle { justify-self: stretch !important; }
+.theme-toggle i { color: var(--green-dark); font-size: 16px; vertical-align: -1px; transition: color 160ms ease; }
 .modal-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 18px; background: rgb(0 0 0 / 55%); }
 .patrimonio-dialog { width: min(100%, 480px); }
 .report-table { width: 100%; border-collapse: collapse; }

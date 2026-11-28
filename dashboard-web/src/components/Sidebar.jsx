@@ -32,7 +32,7 @@ export default function Sidebar() {
       {ITENS.filter(item => !item.perfis || item.perfis.includes(usuario?.perfil)).map(item => <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'} onClick={() => setAberto(false)}>{item.label}</NavLink>)}
     </nav>
     <div className="sidebar-account">
-      <button type="button" className="btn-secondary theme-toggle" aria-pressed={modoEscuro} onClick={alternarTema}>{modoEscuro ? '☀️ Modo claro' : '🌙 Modo escuro'}</button>
+      <button type="button" className="btn-secondary theme-toggle" aria-pressed={modoEscuro} onClick={alternarTema}><i className={modoEscuro ? 'ti ti-sun' : 'ti ti-moon'} aria-hidden="true" /> {modoEscuro ? 'Modo claro' : 'Modo escuro'}</button>
       <NavLink to="/perfil" className={({ isActive }) => `sidebar-profile${isActive ? ' active' : ''}`}>
         <i className="ti ti-user-circle profile-icon" aria-hidden="true" />
         <div className="profile-copy"><strong>Meu perfil</strong><span>{usuario?.nome}</span><span>{({ ADMIN: 'Administrador', TECNICO: 'Técnico', ATENDENTE: 'Atendente', SOLICITANTE: 'Solicitante' })[usuario?.perfil]}</span></div>

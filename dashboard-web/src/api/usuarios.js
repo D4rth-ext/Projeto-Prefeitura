@@ -33,6 +33,10 @@ export function editarUsuario(id, dados) {
   return api.put(`/usuarios/${id}`, dados).then((r) => r.data)
 }
 
+export function alterarAtivoUsuario(id, ativo) {
+  return api.patch(`/usuarios/${id}/ativo`, { ativo }).then((r) => r.data)
+}
+
 // DELETE /usuarios/:id — só ADMIN. Na prática INATIVA a conta (não apaga do
 // banco). Serve para equipe e para solicitantes. Se for um técnico com OS em
 // análise e sem outro técnico vinculado, o backend recusa (422) pedindo para

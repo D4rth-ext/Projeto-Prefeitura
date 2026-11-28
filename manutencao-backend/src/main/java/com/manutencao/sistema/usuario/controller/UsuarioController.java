@@ -90,6 +90,14 @@ public class UsuarioController {
 
     public record AlteracaoSetor(@NotNull @Positive Long setorId) {}
 
+    public record AlteracaoAtivo(@NotNull Boolean ativo) {}
+
+    @PatchMapping("/{id}/ativo")
+    public UsuarioResponse alterarAtivo(@PathVariable Long id, @Valid @RequestBody AlteracaoAtivo request,
+                                        Principal principal) {
+        return service.alterarAtivo(id, request.ativo(), principal.getName());
+    }
+
     @PatchMapping("/{id}/setor")
     public UsuarioResponse alterarSetor(@PathVariable Long id, @Valid @RequestBody AlteracaoSetor request, Principal principal) {
         return service.alterarSetor(id, request.setorId(), principal.getName());

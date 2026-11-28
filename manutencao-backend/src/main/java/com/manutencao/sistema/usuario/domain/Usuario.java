@@ -85,8 +85,14 @@ public class Usuario {
     }
 
     public void inativar() {
-        this.ativo = false;
-        this.revisaoSenha = UUID.randomUUID();
+        alterarAtivo(false);
+    }
+
+    public void alterarAtivo(boolean ativo) {
+        if (this.ativo != ativo) {
+            this.ativo = ativo;
+            this.revisaoSenha = UUID.randomUUID();
+        }
     }
 
     public void aguardarAprovacao() {

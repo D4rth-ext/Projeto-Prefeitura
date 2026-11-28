@@ -216,17 +216,31 @@ public class UsuarioService {
 
     @Transactional
     public void inativar(Long id, String email) {
+        alterarAtivo(id, false, email);
+    }
+
+    @Transactional
+    public UsuarioResponse alterarAtivo(Long id, boolean ativo, String email) {
         Usuario autor = exigirAdmin(email);
         Usuario usuario = obterParaAlteracao(id, autor);
-        if (!usuario.isAtivo()) {
-            return;
+        if (id.equals(autor.getId()) && !ativo) {
+            throw new RegraNegocioException("Não é possível desativar a própria conta.");
         }
-
-        if (usuario.getPerfil() == Perfil.TECNICO) {
+        if (usuario.isAtivo() == ativo) {
+            return UsuarioResponse.de(usuario);
+        }
+        if (ativo && usuario.getSituacaoCadastro() != SituacaoCadastro.APROVADO) {
+            throw new RegraNegocioException("Somente contas aprovadas podem ser reativadas.");
+        }
+        if (ativo && usuario.getPerfil() == Perfil.SOLICITANTE
+                && (usuario.getSetor() == null || !usuario.getSetor().isAtivo())) {
+            throw new RegraNegocioException("Ative um setor para reativar este funcionário.");
+        }
+        if (!ativo && usuario.getPerfil() == Perfil.TECNICO) {
             encerrarVinculosDoTecnico(id, autor.getId());
         }
-        usuario.inativar();
-        usuarioRepository.saveAndFlush(usuario);
+        usuario.alterarAtivo(ativo);
+        return UsuarioResponse.de(usuarioRepository.saveAndFlush(usuario));
     }
 
     @Transactional

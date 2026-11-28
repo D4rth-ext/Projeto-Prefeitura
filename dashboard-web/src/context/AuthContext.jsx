@@ -13,7 +13,10 @@ export const PERFIS = {
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(() => {
-    const salvo = localStorage.getItem('usuario')
+    // Remove a sessão persistente antiga: a autenticação passa a durar só até fechar a aba.
+    localStorage.removeItem('token')
+    localStorage.removeItem('usuario')
+    const salvo = sessionStorage.getItem('usuario')
     return salvo ? JSON.parse(salvo) : null
   })
 
@@ -23,8 +26,8 @@ export function AuthProvider({ children }) {
     const reiniciar = () => {
       clearTimeout(temporizador)
       temporizador = setTimeout(() => {
-        localStorage.removeItem('token')
-        localStorage.removeItem('usuario')
+        sessionStorage.removeItem('token')
+        sessionStorage.removeItem('usuario')
         setUsuario(null)
         window.location.assign('/login?motivo=inatividade')
       }, 15 * 60 * 1000)
@@ -44,8 +47,8 @@ export function AuthProvider({ children }) {
     const { data } = await api.post('/auth/login', { email, senha })
 
     const usuarioLogado = { nome: data.nome, perfil: data.perfil, email, trocaSenhaObrigatoria: data.trocaSenhaObrigatoria === true }
-    localStorage.setItem('token', data.token)
-    localStorage.setItem('usuario', JSON.stringify(usuarioLogado))
+    sessionStorage.setItem('token', data.token)
+    sessionStorage.setItem('usuario', JSON.stringify(usuarioLogado))
     setUsuario(usuarioLogado)
     return usuarioLogado
   }
@@ -61,8 +64,8 @@ export function AuthProvider({ children }) {
   }
 
   function logout() {
-    localStorage.removeItem('token')
-    localStorage.removeItem('usuario')
+    sessionStorage.removeItem('token')
+    sessionStorage.removeItem('usuario')
     setUsuario(null)
   }
 
@@ -71,7 +74,7 @@ export function AuthProvider({ children }) {
   // do próprio perfil fica só local.
   async function atualizarUsuario(dados) {
     const atualizado = { ...usuario, ...dados }
-    localStorage.setItem('usuario', JSON.stringify(atualizado))
+    sessionStorage.setItem('usuario', JSON.stringify(atualizado))
     setUsuario(atualizado)
     return atualizado
   }

@@ -7,5 +7,12 @@ public enum CategoriaOs {
     IMPRESSORA,
     SISTEMA,
     EMAIL,
-    OUTRO
+    OUTRO;
+
+    public boolean permiteBackup() {
+        return switch (this) {
+            case NAO_LIGA, LENTO, SEM_REDE, SISTEMA, EMAIL -> true;
+            case IMPRESSORA, OUTRO -> false;
+        };
+    }
 }

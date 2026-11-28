@@ -11,7 +11,8 @@ import OperacoesOs from '../components/OperacoesOs'
 import { useAuth } from '../context/AuthContext'
 import {
   CATEGORIAS, MODALIDADES, PRIORIDADES, RESPOSTAS, MOTIVOS_BANCADA, TIPOS_REGISTRO,
-  rotulo, formatarDataHora, formatarPrazo
+  rotulo, formatarDataHora, formatarPrazo, CATEGORIAS_COM_BACKUP,
+  descricaoChamadoParaSalvar, separarDescricaoChamado
 } from '../utils/osLabels'
 
 const textarea = { width: '100%', padding: 8, borderRadius: 6, border: '1px solid var(--border)', fontFamily: 'inherit', fontSize: 13 }
@@ -168,8 +169,8 @@ export default function OsDetalhe() {
     </div>
   )
 
-  const aba = abaEscolhida || (ehGestao && os.modalidade === 'A_DEFINIR' ? 'triagem' : 'atendimento')
-  const abas = [['atendimento', ehEquipe ? 'Atendimento' : 'Acompanhamento'], ['dados', 'Dados do chamado'], ...(ehGestao && ['RECEBIDO', 'EM_ANALISE', 'AGUARDANDO_PECA'].includes(os.status) ? [['triagem', 'Triagem']] : []), ...(ehEquipe && os.modalidade === 'BANCADA' ? [['recebimento', 'Recebimento'], ['backup', 'Backup']] : []), ...(ehGestao && os.status === 'FINALIZADO' && os.recebidoEm && os.modalidade === 'BANCADA' ? [['entrega', 'Entrega']] : []), ...(ehEquipe ? [['historico', 'Histórico']] : [])]
+  const aba = abaEscolhida || (ehGestao && os.modalidade === 'A_DEFINIR' ? 'triagem' : ehGestao && os.modalidade === 'BANCADA' && !os.recebidoEm ? 'recebimento' : 'atendimento')
+  const abas = [['atendimento', ehEquipe ? 'Atendimento' : 'Acompanhamento'], ['dados', 'Dados do chamado'], ...(ehGestao && ['RECEBIDO', 'EM_ANALISE', 'AGUARDANDO_PECA'].includes(os.status) ? [['triagem', 'Triagem']] : []), ...(ehEquipe && os.modalidade === 'BANCADA' ? [['recebimento', 'Entrada na bancada'], ['backup', 'Backup']] : []), ...(ehGestao && os.status === 'FINALIZADO' && os.recebidoEm && os.modalidade === 'BANCADA' ? [['entrega', 'Entrega']] : []), ...(ehEquipe ? [['historico', 'Histórico']] : [])]
   function escolherAba(valor) {
     setAba(valor)
     setTransicao(valor === 'entrega' ? transicoesDe(os).find(t => t.para === 'ENTREGUE') : null)
@@ -230,11 +231,12 @@ export default function OsDetalhe() {
       if (campos[c]) corpo[c] = c === 'registroPecaId' ? Number(campos[c]) : campos[c]
     })
     try {
-      setOs(await alterarStatus(id, corpo))
+      const atualizado = await alterarStatus(id, corpo)
+      setOs(atualizado)
       setEventos(await listarEventos(id).catch(() => []))
       setHistoricoStatus(await listarHistoricoStatus(id).catch(() => []))
       setTransicao(null)
-      setAba('atendimento')
+      setAba(atualizado.modalidade === 'BANCADA' && !atualizado.recebidoEm ? 'recebimento' : 'atendimento')
     } catch (err) {
       setMsgStatus(mensagemDeErro(err, 'Não foi possível alterar o status.'))
     } finally {
@@ -256,10 +258,12 @@ export default function OsDetalhe() {
     if (triagem.justificativa) corpo.justificativa = triagem.justificativa
     if (triagem.motivoRemocao) corpo.motivoRemocao = triagem.motivoRemocao
     try {
-      setOs(await triarOrdem(id, corpo))
+      const atualizado = await triarOrdem(id, corpo)
+      setOs(atualizado)
       setTecnicosAtuais(triagem.tecnicosIds)
       setEventos(await listarEventos(id).catch(() => []))
       setHistoricoTecnicos(await listarHistoricoTecnicos(id).catch(() => []))
+      if (atualizado.modalidade === 'BANCADA' && !atualizado.recebidoEm) setAba('recebimento')
       setMsgTriagem({ ok: true, texto: 'Triagem salva.' })
     } catch (err) {
       setMsgTriagem({ ok: false, texto: mensagemDeErro(err, 'Não foi possível salvar a triagem.') })
@@ -290,9 +294,11 @@ export default function OsDetalhe() {
   }
 
   function abrirEdicao() {
+    const descricao = separarDescricaoChamado(os.categoria, os.descricaoProblema || '')
     setFormEdicao({
       categoria: os.categoria || '',
-      descricaoProblema: os.descricaoProblema || '',
+      descricaoProblema: descricao.descricaoProblema,
+      detalheOutro: descricao.detalheOutro,
       patrimonioInformado: os.patrimonioInformado || '',
       computadorLiga: os.computadorLiga || '',
       temRede: os.temRede || '',
@@ -300,8 +306,8 @@ export default function OsDetalhe() {
       anydeskId: os.anydeskId || '',
       contato: os.contato || '',
       melhorHorario: os.melhorHorario || '',
-      backupSolicitado: os.backupSolicitado == null ? '' : os.backupSolicitado ? 'SIM' : 'NAO',
-      escopoBackup: os.escopoBackup || ''
+      backupSolicitado: !CATEGORIAS_COM_BACKUP.has(os.categoria) ? 'NAO' : os.backupSolicitado == null ? '' : os.backupSolicitado ? 'SIM' : 'NAO',
+      escopoBackup: CATEGORIAS_COM_BACKUP.has(os.categoria) ? os.escopoBackup || '' : ''
     })
     setMsgEdicao(null)
     setEditando(true)
@@ -312,8 +318,17 @@ export default function OsDetalhe() {
     setEnviandoEdicao(true)
     setMsgEdicao(null)
     // Campos opcionais vazios viram null (limpa o valor)
-    const corpo = { versao: os.versao }
-    Object.entries(formEdicao).forEach(([k, v]) => { corpo[k] = k === 'backupSolicitado' ? v === 'SIM' : v === '' ? null : v })
+    const permiteBackup = CATEGORIAS_COM_BACKUP.has(formEdicao.categoria)
+    const corpo = {
+      versao: os.versao,
+      categoria: formEdicao.categoria,
+      descricaoProblema: descricaoChamadoParaSalvar(formEdicao),
+      backupSolicitado: permiteBackup && formEdicao.backupSolicitado === 'SIM',
+      escopoBackup: permiteBackup && formEdicao.backupSolicitado === 'SIM' ? formEdicao.escopoBackup || null : null
+    }
+    Object.entries(formEdicao).forEach(([k, v]) => {
+      if (!['detalheOutro', 'categoria', 'descricaoProblema', 'backupSolicitado', 'escopoBackup'].includes(k)) corpo[k] = v === '' ? null : v
+    })
     try {
       setOs(await editarChamado(id, corpo))
       setEditando(false)
@@ -587,8 +602,8 @@ export default function OsDetalhe() {
                       </select>
                     </div>
                     <div className="field">
-                      <label>Justificativa</label>
-                      <textarea rows={2} style={textarea} required value={triagem.justificativa} onChange={(e) => setTriagem({ ...triagem, justificativa: e.target.value })} />
+                      <label>{triagem.motivoBancada === 'OUTRO' ? 'Descreva qual é o outro problema que exige bancada' : 'Justificativa'}</label>
+                      <textarea rows={2} style={textarea} required value={triagem.justificativa} onChange={(e) => setTriagem({ ...triagem, justificativa: e.target.value })} placeholder={triagem.motivoBancada === 'OUTRO' ? 'Explique o problema para a equipe de TI' : 'Informe por que o atendimento será feito em bancada'} />
                     </div>
                   </>
                 )}

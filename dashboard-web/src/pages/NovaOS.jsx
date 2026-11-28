@@ -4,9 +4,11 @@ import { abrirOrdem, listarSolicitantes } from '../api/ordensServico'
 import { mensagemDeErro } from '../api/erro'
 import { useAuth } from '../context/AuthContext'
 import CamposChamado from '../components/CamposChamado'
+import { CATEGORIAS_COM_BACKUP, descricaoChamadoParaSalvar } from '../utils/osLabels'
 
 const VAZIO = {
   solicitanteId: '', categoria: '', descricaoProblema: '', patrimonioInformado: '',
+  detalheOutro: '',
   computadorLiga: '', temRede: '', consegueAnyDesk: '', anydeskId: '', contato: '', melhorHorario: '',
   backupSolicitado: '', escopoBackup: ''
 }
@@ -52,8 +54,12 @@ export default function NovaOS() {
     // Campos vazios não vão no JSON (o backend trata como não informado)
     const corpo = {}
     Object.entries(form).forEach(([chave, valor]) => {
-      if (chave === 'backupSolicitado') corpo[chave] = valor === 'SIM'
-      else if (valor !== '') corpo[chave] = chave === 'solicitanteId' ? Number(valor) : valor
+      if (chave === 'detalheOutro') return
+      if (chave === 'descricaoProblema') corpo[chave] = descricaoChamadoParaSalvar(form)
+      else if (chave === 'backupSolicitado') corpo[chave] = CATEGORIAS_COM_BACKUP.has(form.categoria) && valor === 'SIM'
+      else if (chave === 'escopoBackup') {
+        if (CATEGORIAS_COM_BACKUP.has(form.categoria) && form.backupSolicitado === 'SIM' && valor !== '') corpo[chave] = valor
+      } else if (valor !== '') corpo[chave] = chave === 'solicitanteId' ? Number(valor) : valor
     })
 
     try {

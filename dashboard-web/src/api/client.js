@@ -9,7 +9,7 @@ export const api = axios.create({ baseURL })
 
 // Anexa o token JWT (retornado pelo login) em toda requisição autenticada
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token')
+  const token = sessionStorage.getItem('token')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -22,8 +22,8 @@ api.interceptors.response.use(
   (error) => {
     const loginInvalido = error.config?.url === '/auth/login'
     if (error.response?.status === 401 && !loginInvalido) {
-      localStorage.removeItem('token')
-      localStorage.removeItem('usuario')
+      sessionStorage.removeItem('token')
+      sessionStorage.removeItem('usuario')
       window.location.href = '/login'
     }
     return Promise.reject(error)

@@ -44,8 +44,10 @@ export default function OperacoesOs({ os, perfil, recarregar, aba = 'backup' }) 
   const situacoes = { PENDENTE: 'Pendente', CONCLUIDO: 'Concluído', RESTAURADO_DEVOLVIDO: 'Restaurado / devolvido' }
   return <>
     {os.modalidade === 'BANCADA' && ['recebimento', 'backup'].includes(aba) && <section className="card">
-      <h2>{aba === 'recebimento' ? 'Recebimento do equipamento' : 'Protocolo de backup'}</h2>
+      <h2>{aba === 'recebimento' ? 'Entrada do equipamento na bancada' : 'Protocolo de backup'}</h2>
+      {aba === 'recebimento' && !os.recebidoEm && <p className="muted">Registre a entrada física do equipamento e os acessórios recebidos. Depois, a equipe técnica inicia a análise na aba Atendimento.</p>}
       {recebimento && <p>Equipamento: {recebimento.patrimonio || recebimento.numeroSerie} · Entrada: {formatarDataHora(recebimento.recebidoEm)}<br />Acessórios: {recebimento.acessorios || 'Nenhum informado'}</p>}
+      {aba === 'recebimento' && os.recebidoEm && os.status === 'RECEBIDO' && <p className="muted">Equipamento recebido. Próxima etapa: abra Atendimento e clique em <strong>Iniciar análise</strong>, informando o prazo previsto.</p>}
       {aba === 'backup' && !os.recebidoEm && <p>O protocolo será registrado no recebimento do equipamento.</p>}
       {aba === 'backup' && backup && <>
         <p>{backup.solicitado ? `Backup: ${situacoes[backup.situacao] || backup.situacao}` : 'Backup não solicitado; ciência de risco registrada.'}</p>

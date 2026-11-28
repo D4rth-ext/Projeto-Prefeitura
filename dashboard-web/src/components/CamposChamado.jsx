@@ -1,4 +1,4 @@
-import { CATEGORIAS, RESPOSTAS } from '../utils/osLabels'
+import { CATEGORIAS, CATEGORIAS_COM_BACKUP, RESPOSTAS } from '../utils/osLabels'
 
 const textarea = { width: '100%', padding: 8, borderRadius: 6, border: '1px solid var(--border)', fontFamily: 'inherit', fontSize: 13 }
 
@@ -22,11 +22,25 @@ export default function CamposChamado({ form, campo }) {
     <>
       <div className="field">
         <label>O que está acontecendo?</label>
-        <select value={form.categoria} onChange={(e) => campo('categoria', e.target.value)} required>
+        <select value={form.categoria} onChange={(e) => {
+          const categoria = e.target.value
+          campo('categoria', categoria)
+          if (categoria !== 'OUTRO') campo('detalheOutro', '')
+          if (!CATEGORIAS_COM_BACKUP.has(categoria)) {
+            campo('backupSolicitado', 'NAO')
+            campo('escopoBackup', '')
+          }
+        }} required>
           <option value="">Selecione a categoria</option>
           {Object.entries(CATEGORIAS).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
         </select>
       </div>
+
+      {form.categoria === 'OUTRO' && <div className="field">
+        <label>Explique o que é o problema classificado como “Outro”</label>
+        <textarea rows={3} maxLength={2000} placeholder="Descreva qual problema ou serviço precisa de atendimento" value={form.detalheOutro || ''}
+          onChange={(e) => campo('detalheOutro', e.target.value)} required style={textarea} />
+      </div>}
 
       <div className="field">
         <label>Telefone para contato</label>
@@ -45,20 +59,20 @@ export default function CamposChamado({ form, campo }) {
         />
       </div>
 
-      <div className="field">
-        <label>Você deseja solicitar backup dos seus dados?</label>
+      {CATEGORIAS_COM_BACKUP.has(form.categoria) && <div className="field">
+        <label>Você deseja solicitar backup dos dados deste computador?</label>
         <select value={form.backupSolicitado || ''} onChange={e => campo('backupSolicitado', e.target.value)} required>
           <option value="">Selecione uma opção</option>
           <option value="SIM">Sim, quero solicitar backup</option>
           <option value="NAO">Não quero solicitar backup</option>
         </select>
-      </div>
-      {form.backupSolicitado === 'SIM' && <div className="field">
+      </div>}
+      {CATEGORIAS_COM_BACKUP.has(form.categoria) && form.backupSolicitado === 'SIM' && <div className="field">
         <label>O que você precisa incluir no backup?</label>
         <textarea rows={3} maxLength={2000} placeholder="Ex.: documentos da pasta Meus Documentos e arquivos de trabalho" value={form.escopoBackup || ''} onChange={e => campo('escopoBackup', e.target.value)} required />
         <small className="muted">Descreva as pastas ou os tipos de arquivo que precisam ser preservados.</small>
       </div>}
-      {form.backupSolicitado === 'NAO' && <p className="muted">A equipe não fará cópia dos dados quando o equipamento for recebido para atendimento em bancada.</p>}
+      {CATEGORIAS_COM_BACKUP.has(form.categoria) && form.backupSolicitado === 'NAO' && <p className="muted">A equipe não fará cópia dos dados quando o equipamento for recebido para atendimento em bancada.</p>}
 
       <details className="optional-fields"><summary>Adicionar informações para ajudar o atendimento <span className="muted">· opcional</span></summary><div className="form-stack">
       <div className="field">

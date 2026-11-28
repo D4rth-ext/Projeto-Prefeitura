@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { buscarUsuarios, criarUsuario, inativarUsuario, alterarSetorUsuario, buscarCadastrosPendentes, decidirCadastro, editarUsuario, redefinirSenhaUsuario } from '../api/usuarios'
+import { buscarUsuarios, criarUsuario, alterarAtivoUsuario, alterarSetorUsuario, buscarCadastrosPendentes, decidirCadastro, editarUsuario, redefinirSenhaUsuario } from '../api/usuarios'
 import { buscarSetoresPublicos } from '../api/setores'
 import { mensagemDeErro } from '../api/erro'
 import { useAuth } from '../context/AuthContext'
@@ -39,6 +39,7 @@ export default function Usuarios({ somentePendentes = false }) {
   const [senhaTemporaria, setSenhaTemporaria] = useState(null)
   const [editandoEquipe, setEditandoEquipe] = useState(null)
   const [salvandoEdicao, setSalvandoEdicao] = useState(false)
+  const [alterandoAtivo, setAlterandoAtivo] = useState(null)
 
   async function abrirTroca(u) {
     setFuncionario(u); setNovoSetor(''); setNovoSetorNome(''); setSetoresAtivos([]); setErroSetor(''); setOcupadoSetor(true)
@@ -138,15 +139,18 @@ export default function Usuarios({ somentePendentes = false }) {
     }
   }
 
-  async function handleExcluir(u) {
-    if (!confirm(`Excluir ${u.nome}? A conta é desativada (não consegue mais entrar), mas o histórico das OS é mantido.`)) return
+  async function handleAlterarAtivo(u, ativo) {
+    const acao = ativo ? 'Reativar' : 'Desativar'
+    if (!confirm(`${acao} a conta de ${u.nome}? O histórico dos chamados será mantido e o e-mail continuará vinculado a esta conta.`)) return
     setErro(null)
+    setAlterandoAtivo(u.id)
     try {
-      await inativarUsuario(u.id)
-      carregar()
+      await alterarAtivoUsuario(u.id, ativo)
+      await carregar()
     } catch (err) {
-      // Ex.: técnico com OS em análise sem outro técnico vinculado (422)
-      setErro(mensagemDeErro(err, 'Não foi possível excluir o usuário.'))
+      setErro(mensagemDeErro(err, `Não foi possível ${ativo ? 'reativar' : 'desativar'} a conta.`))
+    } finally {
+      setAlterandoAtivo(null)
     }
   }
 
@@ -175,7 +179,7 @@ export default function Usuarios({ somentePendentes = false }) {
       <div className="content">
         {!somentePendentes && <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 0, marginBottom: 20 }}>
           <strong>Equipe</strong> (Administrador, Técnico, Atendente) é criada aqui. Os{' '}
-          <strong>funcionários</strong> se cadastram sozinhos pela tela de autocadastro, vinculados a um setor.
+          <strong>funcionários</strong> se cadastram sozinhos pela tela de autocadastro, vinculados a um setor. Contas com histórico são desativadas em vez de apagadas, preservando os chamados e permitindo a reativação pelo mesmo e-mail.
         </p>}
         {somentePendentes && <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 0, marginBottom: 20 }}>Confira os dados dos funcionários e aprove ou rejeite cada solicitação de cadastro.</p>}
 
@@ -323,11 +327,8 @@ export default function Usuarios({ somentePendentes = false }) {
                                 {u.ativo && u.perfil === 'SOLICITANTE' && <button type="button" className="btn-secondary" disabled={ocupadoSetor} onClick={() => abrirTroca(u)}>Alterar setor</button>}
                                 {u.ativo && u.perfil !== 'SOLICITANTE' && <button type="button" className="btn-secondary" onClick={() => { setEditandoEquipe({ id: u.id, nome: u.nome, email: u.email, telefone: u.telefone || '' }); setErroForm(null) }}>Editar</button>}
                                 {u.ativo && !ehVoce && <button type="button" className="btn-secondary" onClick={() => gerarSenhaTemporaria(u)}>Senha temporária</button>}
-                                {u.ativo && !ehVoce && (
-                            <button onClick={() => handleExcluir(u)} title="Excluir" style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px 8px', fontSize: 12, color: 'var(--red)' }}>
-                              <i className="ti ti-trash" /> Excluir
-                            </button>
-                                )}
+                                {u.ativo && !ehVoce && <button type="button" className="btn-secondary" disabled={alterandoAtivo === u.id} onClick={() => handleAlterarAtivo(u, false)}><i className="ti ti-user-off" /> {alterandoAtivo === u.id ? 'Salvando…' : 'Desativar'}</button>}
+                                {!u.ativo && u.situacaoCadastro === 'APROVADO' && <button type="button" className="btn-secondary" disabled={alterandoAtivo === u.id} onClick={() => handleAlterarAtivo(u, true)}><i className="ti ti-user-check" /> {alterandoAtivo === u.id ? 'Salvando…' : 'Ativar'}</button>}
                               </>
                             )}
                         </td>

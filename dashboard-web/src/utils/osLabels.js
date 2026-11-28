@@ -10,6 +10,27 @@ export const CATEGORIAS = {
   OUTRO: 'Outro'
 }
 
+export const CATEGORIAS_COM_BACKUP = new Set(['NAO_LIGA', 'LENTO', 'SEM_REDE', 'SISTEMA', 'EMAIL'])
+
+const MARCADOR_OUTRO = '\n\nComplemento do campo “Outro”: '
+
+export function separarDescricaoChamado(categoria, descricao = '') {
+  if (categoria !== 'OUTRO') return { descricaoProblema: descricao, detalheOutro: '' }
+  const marcador = descricao.lastIndexOf(MARCADOR_OUTRO)
+  return marcador < 0
+    ? { descricaoProblema: descricao, detalheOutro: '' }
+    : {
+        descricaoProblema: descricao.slice(0, marcador),
+        detalheOutro: descricao.slice(marcador + MARCADOR_OUTRO.length)
+      }
+}
+
+export function descricaoChamadoParaSalvar(form) {
+  const descricao = (form.descricaoProblema || '').trim()
+  if (form.categoria !== 'OUTRO') return descricao
+  return `${descricao}${MARCADOR_OUTRO}${(form.detalheOutro || '').trim()}`
+}
+
 export const MODALIDADES = {
   A_DEFINIR: 'A definir',
   REMOTO: 'Remoto',
