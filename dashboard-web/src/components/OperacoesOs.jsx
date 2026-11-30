@@ -4,7 +4,7 @@ import { alterarPrazo, consultarBackup, consultarRecebimento, receberEquipamento
 import { mensagemDeErro } from '../api/erro'
 import { formatarDataHora } from '../utils/osLabels'
 
-export default function OperacoesOs({ os, perfil, recarregar, aba = 'backup' }) {
+export default function OperacoesOs({ os, perfil, recarregar, aba = 'backup', onIrParaAtendimento }) {
   const gestao = ['ADMIN', 'ATENDENTE'].includes(perfil)
   const [equipamentos, setEquipamentos] = useState([])
   const [recebimento, setRecebimento] = useState(null)
@@ -47,7 +47,11 @@ export default function OperacoesOs({ os, perfil, recarregar, aba = 'backup' }) 
       <h2>{aba === 'recebimento' ? 'Entrada do equipamento na bancada' : 'Protocolo de backup'}</h2>
       {aba === 'recebimento' && !os.recebidoEm && <p className="muted">Registre a entrada física do equipamento e os acessórios recebidos. Depois, a equipe técnica inicia a análise na aba Atendimento.</p>}
       {recebimento && <p>Equipamento: {recebimento.patrimonio || recebimento.numeroSerie} · Entrada: {formatarDataHora(recebimento.recebidoEm)}<br />Acessórios: {recebimento.acessorios || 'Nenhum informado'}</p>}
-      {aba === 'recebimento' && os.recebidoEm && os.status === 'RECEBIDO' && <p className="muted">Equipamento recebido. Próxima etapa: abra Atendimento e clique em <strong>Iniciar análise</strong>, informando o prazo previsto.</p>}
+      {aba === 'recebimento' && os.recebidoEm && os.status === 'RECEBIDO' && <>
+        <p className="muted">Equipamento recebido. A próxima etapa é iniciar a análise e informar o prazo previsto.</p>
+        {['ADMIN', 'TECNICO'].includes(perfil) && <button type="button" className="btn-primary" onClick={onIrParaAtendimento}>Ir para Atendimento</button>}
+        {perfil === 'ATENDENTE' && <p className="muted">Peça a um técnico vinculado à OS ou a um administrador para iniciar a análise.</p>}
+      </>}
       {aba === 'backup' && !os.recebidoEm && <p>O protocolo será registrado no recebimento do equipamento.</p>}
       {aba === 'backup' && backup && <>
         <p>{backup.solicitado ? `Backup: ${situacoes[backup.situacao] || backup.situacao}` : 'Backup não solicitado; ciência de risco registrada.'}</p>

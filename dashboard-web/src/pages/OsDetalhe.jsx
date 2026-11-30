@@ -176,6 +176,10 @@ export default function OsDetalhe() {
     setTransicao(valor === 'entrega' ? transicoesDe(os).find(t => t.para === 'ENTREGUE') : null)
     setCampos({}); setMsgStatus(null); setRegistrando(false)
   }
+  function irParaAtendimento() {
+    escolherAba('atendimento')
+    window.setTimeout(() => document.querySelector('.os-action-footer')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0)
+  }
   const encerrada = ['ENTREGUE', 'CANCELADO'].includes(os.status)
   const transicoes = ehEquipe && !encerrada ? transicoesDe(os).filter(t => {
     if (t.para === 'ENTREGUE') return ehGestao
@@ -500,7 +504,7 @@ export default function OsDetalhe() {
         {/* ---------- coluna direita (só equipe) ---------- */}
         {ehEquipe && (
         <aside className="os-detail-sidebar" aria-label="Ações e acompanhamento da OS">
-          <OperacoesOs os={os} perfil={perfil} recarregar={carregar} aba={aba} />
+          <OperacoesOs os={os} perfil={perfil} recarregar={carregar} aba={aba} onIrParaAtendimento={irParaAtendimento} />
 
           {transicao && ['atendimento', 'entrega'].includes(aba) && (
             <section className="card os-transition-card">
