@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Link } from 'react-router-dom'
 import { useAuth, PERFIS } from '../context/AuthContext'
+import AvatarUsuario from './AvatarUsuario'
 
 const GESTAO = [PERFIS.ADMIN, PERFIS.ATENDENTE]
 const EQUIPE = [...GESTAO, PERFIS.TECNICO]
@@ -34,7 +35,7 @@ export default function Sidebar() {
     <div className="sidebar-account">
       <button type="button" className="btn-secondary theme-toggle" aria-pressed={modoEscuro} onClick={alternarTema}><i className={modoEscuro ? 'ti ti-sun' : 'ti ti-moon'} aria-hidden="true" /> {modoEscuro ? 'Modo claro' : 'Modo escuro'}</button>
       <NavLink to="/perfil" className={({ isActive }) => `sidebar-profile${isActive ? ' active' : ''}`}>
-        <i className="ti ti-user-circle profile-icon" aria-hidden="true" />
+        <AvatarUsuario endpoint="/usuarios/me/foto" nome={usuario?.nome} tamanho={38} refreshKey={usuario?.fotoAtualizadaEm} />
         <div className="profile-copy"><strong>Meu perfil</strong><span>{usuario?.nome}</span><span>{({ ADMIN: 'Administrador', TECNICO: 'Técnico', ATENDENTE: 'Atendente', SOLICITANTE: 'Solicitante' })[usuario?.perfil]}</span></div>
         <i className="ti ti-chevron-right profile-arrow" aria-hidden="true" />
       </NavLink>

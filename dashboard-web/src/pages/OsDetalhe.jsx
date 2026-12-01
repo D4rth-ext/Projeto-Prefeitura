@@ -8,6 +8,7 @@ import { mensagemDeErro } from '../api/erro'
 import StatusBadge from '../components/StatusBadge'
 import CamposChamado from '../components/CamposChamado'
 import OperacoesOs from '../components/OperacoesOs'
+import AvatarUsuario from '../components/AvatarUsuario'
 import { useAuth } from '../context/AuthContext'
 import {
   CATEGORIAS, MODALIDADES, PRIORIDADES, RESPOSTAS, MOTIVOS_BANCADA, TIPOS_REGISTRO,
@@ -420,7 +421,12 @@ export default function OsDetalhe() {
             <div className="os-fields-grid">
               <Linha rotuloCampo="Categoria">{rotulo(CATEGORIAS, os.categoria)}</Linha>
               <Linha rotuloCampo="Setor">{os.setorNome}</Linha>
-              <Linha rotuloCampo="Solicitante">{os.solicitanteNome}</Linha>
+              <Linha rotuloCampo="Solicitante">
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9 }}>
+                  <AvatarUsuario endpoint={'/os/' + os.id + '/foto-solicitante'} nome={os.solicitanteNome} tamanho={36} />
+                  <span>{os.solicitanteNome}</span>
+                </span>
+              </Linha>
               <Linha rotuloCampo="Backup solicitado">{os.backupSolicitado == null ? 'Ainda não informado' : os.backupSolicitado ? 'Sim' : 'Não'}</Linha>
               {os.backupSolicitado && <Linha rotuloCampo="O que incluir no backup">{os.escopoBackup}</Linha>}
               <Linha rotuloCampo="Aberta por">{os.abertoPorNome}</Linha>

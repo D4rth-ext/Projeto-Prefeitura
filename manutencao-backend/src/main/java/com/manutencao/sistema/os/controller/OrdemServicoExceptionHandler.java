@@ -15,6 +15,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice(assignableTypes = {
         OrdemServicoController.class,
+        FotoSolicitanteOsController.class,
         RecebimentoOsController.class,
         BackupOsController.class,
         RegistroOsController.class,
@@ -23,7 +24,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
         RelatorioOsController.class,
         com.manutencao.sistema.agenda.controller.AgendamentoController.class,
         com.manutencao.sistema.usuario.controller.EquipeController.class,
-        com.manutencao.sistema.usuario.controller.UsuarioController.class
+        com.manutencao.sistema.usuario.controller.UsuarioController.class,
+        com.manutencao.sistema.usuario.controller.FotoPerfilController.class
 })
 public class OrdemServicoExceptionHandler {
 
