@@ -58,6 +58,17 @@ O que acontece:
 
 Nas execuções seguintes as variáveis do admin não são mais necessárias.
 
+### Rodando pelo IntelliJ (botão Run)
+
+O perfil `local` só é ativado sozinho pelo `mvn spring-boot:run`. Ao rodar a classe `ManutencaoApplication` pelo IntelliJ, o log mostra `No active profile set, falling back to 1 default profile: "default"` e a aplicação para com `Could not resolve placeholder 'JWT_SECRET'`. Para corrigir, uma vez só:
+
+1. **Run → Edit Configurations…** e selecione a configuração `ManutencaoApplication`.
+2. Se ela for do tipo **Spring Boot** (IntelliJ Ultimate): preencha **Active profiles** com `local`.
+3. Se for do tipo **Application**: em **Modify options → Add VM options**, informe `-Dspring.profiles.active=local`. Ou, em **Environment variables**, `SPRING_PROFILES_ACTIVE=local`.
+4. No primeiro uso com banco vazio, acrescente também em **Environment variables**: `APP_ADMIN_INICIAL_EMAIL=admin@local.test;APP_ADMIN_INICIAL_SENHA=Admin1234`.
+
+O log deve passar a mostrar `The following 1 profile is active: "local"`.
+
 **Conferência rápida:**
 
 ```bash

@@ -9,7 +9,7 @@ Organizado pelo sintoma. Para ver o erro real do backend, no servidor: `sudo jou
 | `Configure APP_ADMIN_INICIAL_EMAIL e APP_ADMIN_INICIAL_SENHA.` | Não há nenhum ADMIN ativo no banco | Ver [13 — Recuperar o acesso de administrador](13-receitas.md#recuperar-o-acesso-de-administrador) |
 | `O e-mail do administrador inicial já está cadastrado.` | O e-mail do admin inicial já pertence a outra conta | Use outro e-mail |
 | `A senha deve ter no mínimo 8 caracteres, com letra e número.` na inicialização | `APP_ADMIN_INICIAL_SENHA` fraca | Troque a senha |
-| `Could not resolve placeholder 'JWT_SECRET'` ou erro de chave | `JWT_SECRET` ausente | Defina no `.env` |
+| `Could not resolve placeholder 'JWT_SECRET'` ou erro de chave | `JWT_SECRET` ausente. Em desenvolvimento, quase sempre é o perfil `local` desligado (o log mostra `No active profile set`), por exemplo ao rodar pelo IntelliJ | Em produção, defina no `.env`. Em desenvolvimento, ative o perfil `local` ([02](02-ambiente-local.md#rodando-pelo-intellij-botão-run)) |
 | `WeakKeyException` / `The specified key byte array is ... bits` | `JWT_SECRET` com menos de 32 bytes | Use `openssl rand -base64 48` |
 | `Connection refused` / `Connection to localhost:5432 refused` | PostgreSQL parado ou em outra porta | `sudo systemctl status postgresql` |
 | `password authentication failed for user` | Usuário ou senha do banco errados | Confira `DB_USER` e `DB_PASSWORD` |
