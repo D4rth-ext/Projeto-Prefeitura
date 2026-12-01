@@ -13,6 +13,7 @@ import com.manutencao.sistema.setor.repository.SetorRepository;
 import com.manutencao.sistema.usuario.domain.Perfil;
 import com.manutencao.sistema.usuario.domain.SituacaoCadastro;
 import com.manutencao.sistema.usuario.domain.Usuario;
+import com.manutencao.sistema.usuario.dto.AlteracaoSenhaAdminRequest;
 import com.manutencao.sistema.usuario.dto.EdicaoEquipeRequest;
 import com.manutencao.sistema.usuario.dto.RedefinicaoSenhaRequest;
 import com.manutencao.sistema.usuario.dto.RegistroSolicitanteRequest;
@@ -131,6 +132,29 @@ public class UsuarioService {
         usuarioRepository.saveAndFlush(alvo);
         auditarSenha(id, autor.getId());
         return new SenhaTemporariaResponse(senha, expiraEm);
+    }
+
+    @Transactional
+    public void alterarSenhaComoAdmin(Long id, AlteracaoSenhaAdminRequest request, String email) {
+        Usuario autor = exigirAdmin(email);
+        Usuario alvo = obterParaAlteracao(id, autor);
+        if (!alvo.isAtivo()) {
+            throw new RegraNegocioException("A senha só pode ser alterada para uma conta ativa.");
+        }
+        if (autor.getId().equals(id)) {
+            throw new RegraNegocioException("Para alterar sua própria senha, use Meu perfil.");
+        }
+        PoliticaSenha.validar(request.novaSenha());
+        if (!request.novaSenha().equals(request.confirmarSenha())) {
+            throw new RegraNegocioException("As senhas não coincidem.");
+        }
+        if (passwordEncoder.matches(request.novaSenha(), alvo.getSenhaHash())) {
+            throw new RegraNegocioException("A nova senha deve ser diferente da senha atual.");
+        }
+
+        alvo.trocarSenha(passwordEncoder.encode(request.novaSenha()));
+        usuarioRepository.saveAndFlush(alvo);
+        auditarSenha(alvo.getId(), autor.getId());
     }
 
     private void auditarSenha(Long alvoId, Long autorId) {

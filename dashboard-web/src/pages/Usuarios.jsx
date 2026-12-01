@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { buscarUsuarios, criarUsuario, alterarAtivoUsuario, alterarSetorUsuario, buscarCadastrosPendentes, decidirCadastro, editarUsuario, redefinirSenhaUsuario } from '../api/usuarios'
+import { buscarUsuarios, criarUsuario, alterarAtivoUsuario, alterarSetorUsuario, buscarCadastrosPendentes, decidirCadastro, editarUsuario, redefinirSenhaUsuario, alterarSenhaUsuario } from '../api/usuarios'
 import { buscarSetoresPublicos } from '../api/setores'
 import { mensagemDeErro } from '../api/erro'
 import { useAuth } from '../context/AuthContext'
@@ -44,6 +44,11 @@ export default function Usuarios({ somentePendentes = false }) {
   const [editandoEquipe, setEditandoEquipe] = useState(null)
   const [salvandoEdicao, setSalvandoEdicao] = useState(false)
   const [alterandoAtivo, setAlterandoAtivo] = useState(null)
+  const [alterandoSenha, setAlterandoSenha] = useState(null)
+  const [formSenha, setFormSenha] = useState({ novaSenha: '', confirmarSenha: '' })
+  const [erroSenha, setErroSenha] = useState('')
+  const [sucessoSenha, setSucessoSenha] = useState('')
+  const [salvandoSenha, setSalvandoSenha] = useState(false)
 
   async function abrirTroca(u) {
     setFuncionario(u); setNovoSetor(''); setNovoSetorNome(''); setSetoresAtivos([]); setErroSetor(''); setOcupadoSetor(true)
@@ -90,8 +95,29 @@ export default function Usuarios({ somentePendentes = false }) {
 
   async function gerarSenhaTemporaria(u) {
     setSenhaTemporaria(null)
+    setSucessoSenha('')
     try { setSenhaTemporaria({ usuario: u, ...(await redefinirSenhaUsuario(u.id)) }) }
     catch (err) { setErro(mensagemDeErro(err, 'Não foi possível redefinir a senha.')) }
+  }
+
+  async function salvarSenha(e) {
+    e.preventDefault()
+    setErroSenha('')
+    if (formSenha.novaSenha !== formSenha.confirmarSenha) {
+      setErroSenha('As senhas não coincidem.')
+      return
+    }
+    setSalvandoSenha(true)
+    try {
+      await alterarSenhaUsuario(alterandoSenha.id, formSenha)
+      setSucessoSenha(`A senha de ${alterandoSenha.nome} foi alterada. A conta precisará entrar novamente com a nova senha.`)
+      setAlterandoSenha(null)
+      setFormSenha({ novaSenha: '', confirmarSenha: '' })
+    } catch (err) {
+      setErroSenha(mensagemDeErro(err, 'Não foi possível alterar a senha.'))
+    } finally {
+      setSalvandoSenha(false)
+    }
   }
 
   async function salvarEdicaoEquipe(e) {
@@ -250,6 +276,17 @@ export default function Usuarios({ somentePendentes = false }) {
           <p style={{ fontFamily: 'monospace', fontSize: 18, userSelect: 'all' }}>{senhaTemporaria.senhaTemporaria}</p>
           <button type="button" className="btn-secondary" onClick={() => setSenhaTemporaria(null)}>Fechar e apagar da tela</button>
         </section>}
+        {sucessoSenha && <p role="status" style={{ color: 'var(--final-text)' }}>{sucessoSenha}</p>}
+        {alterandoSenha && <div className="modal-backdrop" role="presentation">
+          <form className="card form-stack senha-dialog" role="dialog" aria-modal="true" aria-labelledby="titulo-alterar-senha" onSubmit={salvarSenha}>
+            <h2 id="titulo-alterar-senha">Alterar senha de {alterandoSenha.nome}</h2>
+            <p className="muted">A senha deve ter pelo menos 8 caracteres, incluindo uma letra e um número.</p>
+            <div className="field"><label htmlFor="nova-senha-admin">Nova senha</label><input id="nova-senha-admin" type="password" autoComplete="new-password" minLength={8} maxLength={72} pattern="^(?=.*[A-Za-z])(?=.*\d).{8,}$" title="Mínimo 8 caracteres, com letra e número" required value={formSenha.novaSenha} onChange={e => setFormSenha(f => ({ ...f, novaSenha: e.target.value }))} /></div>
+            <div className="field"><label htmlFor="confirmar-senha-admin">Confirmar nova senha</label><input id="confirmar-senha-admin" type="password" autoComplete="new-password" minLength={8} maxLength={72} required value={formSenha.confirmarSenha} onChange={e => setFormSenha(f => ({ ...f, confirmarSenha: e.target.value }))} /></div>
+            {erroSenha && <p className="erro" role="alert">{erroSenha}</p>}
+            <div className="actions"><button className="btn-primary" disabled={salvandoSenha}>{salvandoSenha ? 'Salvando…' : 'Salvar nova senha'}</button><button type="button" className="btn-secondary" disabled={salvandoSenha} onClick={() => { setAlterandoSenha(null); setErroSenha(''); setFormSenha({ novaSenha: '', confirmarSenha: '' }) }}>Cancelar</button></div>
+          </form>
+        </div>}
 
         {!somentePendentes && <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
           <button type="button" style={abaStyle(aba === 'EQUIPE')} disabled={ocupadoSetor} onClick={() => { setAba('EQUIPE'); setFuncionario(null) }}>Administração e atendimento</button>
@@ -331,6 +368,7 @@ export default function Usuarios({ somentePendentes = false }) {
                                 {u.ativo && u.perfil === 'SOLICITANTE' && <button type="button" className="btn-secondary" disabled={ocupadoSetor} onClick={() => abrirTroca(u)}>Alterar setor</button>}
                                 {u.ativo && u.perfil !== 'SOLICITANTE' && <button type="button" className="btn-secondary" onClick={() => { setEditandoEquipe({ id: u.id, nome: u.nome, email: u.email, telefone: u.telefone || '' }); setErroForm(null) }}>Editar</button>}
                                 {u.ativo && !ehVoce && <button type="button" className="btn-secondary" onClick={() => gerarSenhaTemporaria(u)}>Senha temporária</button>}
+                                {u.ativo && !ehVoce && <button type="button" className="btn-secondary" onClick={() => { setSenhaTemporaria(null); setSucessoSenha(''); setFormSenha({ novaSenha: '', confirmarSenha: '' }); setErroSenha(''); setAlterandoSenha(u) }}>Alterar senha</button>}
                                 {u.ativo && !ehVoce && <button type="button" className="btn-secondary" disabled={alterandoAtivo === u.id} onClick={() => handleAlterarAtivo(u, false)}><i className="ti ti-user-off" /> {alterandoAtivo === u.id ? 'Salvando…' : 'Desativar'}</button>}
                                 {!u.ativo && u.situacaoCadastro === 'APROVADO' && <button type="button" className="btn-secondary" disabled={alterandoAtivo === u.id} onClick={() => handleAlterarAtivo(u, true)}><i className="ti ti-user-check" /> {alterandoAtivo === u.id ? 'Salvando…' : 'Ativar'}</button>}
                               </>

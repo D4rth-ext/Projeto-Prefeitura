@@ -9,6 +9,11 @@ export function redefinirSenhaUsuario(id, dados) {
   return api.patch(`/usuarios/${id}/senha`, dados).then(r => r.data)
 }
 
+// PUT /usuarios/:id/senha — só Admin define uma nova senha permanente para outra conta.
+export function alterarSenhaUsuario(id, dados) {
+  return api.put(`/usuarios/${id}/senha`, dados)
+}
+
 // GET /usuarios — só ADMIN. Lista toda a equipe (e solicitantes, se vierem juntos)
 export function buscarUsuarios() {
   return api.get('/usuarios').then((r) => r.data)

@@ -1,6 +1,7 @@
 package com.manutencao.sistema.usuario.controller;
 
 import com.manutencao.sistema.usuario.domain.SituacaoCadastro;
+import com.manutencao.sistema.usuario.dto.AlteracaoSenhaAdminRequest;
 import com.manutencao.sistema.usuario.dto.EdicaoEquipeRequest;
 import com.manutencao.sistema.usuario.dto.RedefinicaoSenhaRequest;
 import com.manutencao.sistema.usuario.dto.SenhaTemporariaResponse;
@@ -55,6 +56,13 @@ public class UsuarioController {
     public ResponseEntity<SenhaTemporariaResponse> redefinirSenha(@PathVariable Long id, Principal principal) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(service.redefinirSenha(id, principal.getName()));
+    }
+
+    @PutMapping("/{id}/senha")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void alterarSenha(@PathVariable Long id, @Valid @RequestBody AlteracaoSenhaAdminRequest request,
+                             Principal principal) {
+        service.alterarSenhaComoAdmin(id, request, principal.getName());
     }
 
     @GetMapping("/cadastros-pendentes")
