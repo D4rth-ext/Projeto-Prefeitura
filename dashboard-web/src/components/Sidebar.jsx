@@ -7,7 +7,6 @@ const GESTAO = [PERFIS.ADMIN, PERFIS.ATENDENTE]
 const EQUIPE = [...GESTAO, PERFIS.TECNICO]
 const ITENS = [
   { to: '/', label: 'Chamados', perfis: null },
-  { to: '/tutoriais', label: 'Tutoriais', perfis: null },
   { to: '/historico', label: 'Histórico', perfis: EQUIPE },
   { to: '/agenda', label: 'Agenda técnica', perfis: EQUIPE },
   { to: '/equipamentos', label: 'Equipamentos', perfis: EQUIPE },
@@ -15,7 +14,8 @@ const ITENS = [
   { to: '/tecnicos', label: 'Usuários', perfis: [PERFIS.ADMIN] },
   { to: '/cadastros-pendentes', label: 'Aprovação de cadastros', perfis: [PERFIS.ADMIN] },
   { to: '/backups', label: 'Descarte de backups', perfis: GESTAO },
-  { to: '/relatorios', label: 'Relatórios', perfis: GESTAO }
+  { to: '/relatorios', label: 'Relatórios', perfis: GESTAO },
+  { to: '/tutoriais', label: 'Tutoriais', perfis: null }
 ]
 export default function Sidebar() {
   const { usuario, logout } = useAuth()
