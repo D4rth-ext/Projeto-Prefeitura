@@ -2,7 +2,7 @@
 
 Sistema de chamados (ordens de serviço) de TI da **Prefeitura Municipal de Sant'Ana do Livramento**, desenvolvido em parceria com o **IFSul, campus Santana do Livramento** (2026/2).
 
-Esta pasta é a referência para **manter, corrigir e evoluir** o sistema. Ela substitui os documentos técnicos antigos e descreve o código como estava em **dezembro de 2026**.
+Esta pasta é a referência para **manter, corrigir e evoluir** o sistema. Ela substitui os documentos técnicos antigos, guardados em [`../antigo/`](../antigo/README.md), e descreve o código como estava em **dezembro de 2026**.
 
 - Backend: Java 21 + Spring Boot 4 + PostgreSQL (`manutencao-backend/`)
 - Frontend: React 18 + Vite (`dashboard-web/`)

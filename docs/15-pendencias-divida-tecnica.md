@@ -4,7 +4,7 @@ O que está errado, incompleto ou sobrando no projeto em **dezembro de 2026**, c
 
 Gravidade: **Alta** = afeta usuários ou segurança; **Média** = confunde quem mantém ou pode virar defeito; **Baixa** = limpeza.
 
-> Já resolvidos e registrados no [CHANGELOG](CHANGELOG.md): evento `PATRIMONIO` fora do CHECK (V17), limite de login global atrás do Nginx, formato de erro inconsistente, rotas do frontend sem perfil, URLs temporárias no código e arquivos não usados do frontend.
+> Já resolvidos e registrados no [CHANGELOG](CHANGELOG.md): evento `PATRIMONIO` fora do CHECK (V17), limite de login global atrás do Nginx, formato de erro inconsistente, rotas do frontend sem perfil, URLs temporárias no código, arquivos não usados do frontend, e documentos e builds antigos (movidos para `antigo/`).
 
 ## Defeitos e riscos
 
@@ -33,18 +33,13 @@ O limite de tentativas de login agora usa o IP real do usuário, lido do cabeça
 
 | Item | Ação |
 |---|---|
-| `dashboard-web/dist/` versionado no git | É um build antigo dentro do código-fonte. Apagar do repositório e acrescentar `dist/` ao `.gitignore`; o build é gerado na hora de publicar. |
-| `dashboard-web.zip` na raiz do repositório | Cópia compactada do frontend. Apagar. |
-| `dashboard-web/.gitignore` | Tem entradas do gerador v0 (`.vercel`, `.next`…) e não ignora `dist/`. Trocar por um `.gitignore` de projeto Vite. |
+| Pasta `antigo/` | Documentos e builds substituídos, guardados só para consulta (ver `antigo/README.md`). Pode ser apagada quando a equipe decidir. |
 | `pom.xml` | `version 0.1.0-SNAPSHOT`, `artifactId sistema`. Alinhar com a versão publicada (ver [17](17-como-contribuir.md#versões)). |
 
-## Documentação e comentários desatualizados
+## Comentários desatualizados no código
 
 | Onde | Problema |
 |---|---|
-| `DOCUMENTACAO-DO-PROJETO`, `GUIA-DE-ESTUDO-COMPLEMENTAR`, `VALIDACAO-SPRINT3.md` (raiz do repositório) e `manutencao-backend/API-MVP.md` | Substituídos por esta pasta `docs/`. Apagar quando a equipe confirmar. |
-| `dashboard-web/README.md` | Porta 5173 (é 3000), `application.properties` (é `.yml`), notas do início do projeto. Substituir por um parágrafo apontando para `docs/`. |
-| `manutencao-backend/README.md` | Mínimo. Substituir por um parágrafo apontando para `docs/`. |
 | `V1__init.sql` (comentário) | Diz que `atualizado_em` é preenchido por JPA Auditing; as entidades usam `@PrePersist`/`@PreUpdate`. Não editar a migração (checksum); só saber. |
 | Comentários "Aluno A", "dashboard do Bruno", "parecido com o do Node" | Contexto do projeto acadêmico. Podem ser reescritos aos poucos. |
 

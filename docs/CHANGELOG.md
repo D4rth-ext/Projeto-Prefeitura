@@ -21,6 +21,7 @@ Estas mudanças estão no repositório, mas **ainda não estão instaladas** no 
 - **Rotas do frontend:** `/setores` e `/equipamentos` passam a exigir os mesmos perfis do menu.
 - **Limpeza:** removidos a URL temporária do trycloudflare no CORS, o host `vercel.run` no `vite.config.js` e arquivos não usados do frontend (`ordensServicoFake.js`, `recuperacaoSenha.js`, `RedefinirSenha.jsx`, `buscarHistoricoSetor`, sobras do shadcn/TypeScript e os arquivos do pnpm).
 - **Documentação** para manutenção em `docs/`.
+- **Arquivos antigos reunidos em `antigo/`:** documentação substituída (`DOCUMENTACAO-DO-PROJETO`, `GUIA-DE-ESTUDO-COMPLEMENTAR`, `VALIDACAO-SPRINT3.md`, `API-MVP.md`, READMEs antigos) e builds antigos (`dashboard-web/dist/`, `dashboard-web.zip`). O `dist/` passa a ficar fora do repositório (`.gitignore`), e os READMEs do backend e do dashboard apontam para `docs/`.
 
 ### Antes de publicar
 

@@ -136,7 +136,7 @@ npm run build      # gera dist/
 npm run preview    # serve o dist/ localmente para conferir
 ```
 
-O conteúdo de `dist/` é o que vai para `/opt/prefeitura-manutencao/dashboard` no servidor. A pasta `dist/` atual dentro do projeto é um build antigo e não deve ser tomada como versão publicada.
+O conteúdo de `dist/` é o que vai para `/opt/prefeitura-manutencao/dashboard` no servidor. A pasta `dist/` não vai para o repositório (está no `.gitignore`): gere-a sempre na hora de publicar.
 
 ## Teste
 
