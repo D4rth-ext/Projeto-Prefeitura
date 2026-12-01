@@ -6,6 +6,25 @@ import { useAuth } from '../context/AuthContext'
 import AvatarUsuario from '../components/AvatarUsuario'
 
 const PERFIS = { ADMIN: 'Administrador', ATENDENTE: 'Atendente', TECNICO: 'Técnico', SOLICITANTE: 'Solicitante' }
+const LIMITE_FOTO_BYTES = 2 * 1024 * 1024
+
+function mensagemErroFoto(err) {
+  const status = err?.response?.status
+  const dados = err?.response?.data
+  const mensagemApi = dados && typeof dados === 'object'
+    ? mensagemDeErro(err, '')
+    : ''
+
+  if (status === 413) return 'A foto ultrapassa o limite de 2 MB. Escolha uma imagem menor ou reduza o tamanho do arquivo.'
+  if (status === 401) return 'Sua sessão expirou. Entre novamente e tente salvar a foto.'
+  if (status === 403) return 'Sua conta não tem permissão para alterar a foto de perfil. Peça ao administrador para verificar seu acesso.'
+  if (status === 404) return 'O servidor ainda não reconhece o recurso de foto de perfil. Atualize/reinicie o backend e tente novamente.'
+  if (status >= 500) return mensagemApi || 'O servidor encontrou uma falha ao gravar a foto no banco de dados. Tente novamente; se persistir, peça ao administrador para verificar o backend e a migração do banco.'
+  if (status === 415) return 'O servidor não aceitou o formato enviado. Selecione uma imagem JPEG ou PNG.'
+  if (mensagemApi) return mensagemApi
+  if (!err?.response) return 'Não foi possível conectar ao servidor. Confira a conexão e se o backend está iniciado, depois tente novamente.'
+  return 'O servidor recusou a foto, mas não informou o motivo. Confira o formato JPEG ou PNG e o limite de 2 MB.'
+}
 
 export default function Perfil() {
   const { usuario, logout, atualizarUsuario } = useAuth()
@@ -42,7 +61,7 @@ export default function Perfil() {
       setFotoSelecionada(null)
       setSucessoFoto('Foto de perfil atualizada.')
     } catch (err) {
-      setErroFoto(mensagemDeErro(err, 'Não foi possível salvar a foto de perfil.'))
+      setErroFoto(mensagemErroFoto(err))
     } finally {
       setSalvandoFoto(false)
     }
@@ -90,7 +109,24 @@ export default function Perfil() {
               : <AvatarUsuario endpoint="/usuarios/me/foto" nome={usuario?.nome} tamanho={88} refreshKey={usuario?.fotoAtualizadaEm} />}
             <div className="field" style={{ flex: 1 }}>
               <label htmlFor="foto-perfil">Foto de perfil</label>
-              <input id="foto-perfil" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" onChange={e => { setFotoSelecionada(e.target.files?.[0] || null); setErroFoto(''); setSucessoFoto('') }} />
+              <input id="foto-perfil" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" onChange={e => {
+                const arquivo = e.target.files?.[0] || null
+                setErroFoto(''); setSucessoFoto('')
+                if (!arquivo) { setFotoSelecionada(null); return }
+                if (arquivo.size > LIMITE_FOTO_BYTES) {
+                  setFotoSelecionada(null)
+                  setErroFoto(`A foto selecionada tem ${(arquivo.size / (1024 * 1024)).toFixed(2)} MB; o limite é 2 MB. Escolha uma imagem menor ou reduza o arquivo.`)
+                  e.target.value = ''
+                  return
+                }
+                if (!['image/jpeg', 'image/png'].includes(arquivo.type)) {
+                  setFotoSelecionada(null)
+                  setErroFoto('Este arquivo está no formato “' + (arquivo.type || 'desconhecido') + '”. Envie uma imagem JPEG ou PNG.')
+                  e.target.value = ''
+                  return
+                }
+                setFotoSelecionada(arquivo)
+              }} />
               <small className="muted">JPEG ou PNG, até 2 MB.</small>
             </div>
           </div>
