@@ -14,8 +14,7 @@ const ITENS = [
   { to: '/tecnicos', label: 'Usuários', perfis: [PERFIS.ADMIN] },
   { to: '/cadastros-pendentes', label: 'Aprovação de cadastros', perfis: [PERFIS.ADMIN] },
   { to: '/backups', label: 'Descarte de backups', perfis: GESTAO },
-  { to: '/relatorios', label: 'Relatórios', perfis: GESTAO },
-  { to: '/tutoriais', label: 'Tutoriais', perfis: null }
+  { to: '/relatorios', label: 'Relatórios', perfis: GESTAO }
 ]
 export default function Sidebar() {
   const { usuario, logout } = useAuth()
@@ -35,6 +34,7 @@ export default function Sidebar() {
     </nav>
     <div className="sidebar-account">
       <button type="button" className="btn-secondary theme-toggle" aria-pressed={modoEscuro} onClick={alternarTema}><i className={modoEscuro ? 'ti ti-sun' : 'ti ti-moon'} aria-hidden="true" /> {modoEscuro ? 'Modo claro' : 'Modo escuro'}</button>
+      <NavLink to="/tutoriais" className={({ isActive }) => `btn-secondary sidebar-tutorial-link${isActive ? ' active' : ''}`} onClick={() => setAberto(false)}><i className="ti ti-brand-youtube" aria-hidden="true" /> Tutoriais</NavLink>
       <NavLink to="/perfil" className={({ isActive }) => `sidebar-profile${isActive ? ' active' : ''}`}>
         <AvatarUsuario endpoint="/usuarios/me/foto" nome={usuario?.nome} tamanho={38} refreshKey={usuario?.fotoAtualizadaEm} />
         <div className="profile-copy"><strong>Meu perfil</strong><span>{usuario?.nome}</span><span>{({ ADMIN: 'Administrador', TECNICO: 'Técnico', ATENDENTE: 'Atendente', SOLICITANTE: 'Solicitante' })[usuario?.perfil]}</span></div>

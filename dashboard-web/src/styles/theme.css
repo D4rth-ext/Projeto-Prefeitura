@@ -352,6 +352,8 @@ h2 { font-size: 16px; line-height: 1.35; letter-spacing: -.01em; font-weight: 70
 .sidebar-account a { text-decoration: none; overflow-wrap: anywhere; }
 .sidebar-account span { display: block; font-size: 12px; color: var(--text-secondary); }
 .sidebar-account .btn-secondary { justify-self: start; background: transparent; }
+.sidebar-account .sidebar-tutorial-link { justify-self: stretch; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--text); }
+.sidebar-account .sidebar-tutorial-link.active { border-color: var(--green); background: var(--green-pale); }
 .sidebar-profile { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px; border: 1px solid #b6d2a5; border-radius: 10px; background: var(--surface); transition: background-color 150ms ease, border-color 150ms ease; }
 .sidebar-profile:hover, .sidebar-profile.active { border-color: var(--green); background: var(--green-pale); }
 .profile-icon { font-size: 26px; color: var(--green); flex-shrink: 0; }
