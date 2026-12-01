@@ -38,8 +38,8 @@ export default function Tutoriais() {
   const descricao = ehSolicitante
     ? 'Veja como abrir um chamado e acompanhar o atendimento.'
     : 'Veja como utilizar as ferramentas de administração do sistema.'
-  // A playlist está organizada com Administrador primeiro (índice 0) e Solicitante depois (índice 1).
-  const indice = ehSolicitante ? 1 : 0
+  // O vídeo do Solicitante está primeiro (índice 0); o do Administrador, em segundo (índice 1).
+  const indice = ehSolicitante ? 0 : 1
 
   useEffect(() => {
     let cancelado = false
