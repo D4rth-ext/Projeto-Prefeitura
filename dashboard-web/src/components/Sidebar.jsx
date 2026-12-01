@@ -7,6 +7,7 @@ const GESTAO = [PERFIS.ADMIN, PERFIS.ATENDENTE]
 const EQUIPE = [...GESTAO, PERFIS.TECNICO]
 const ITENS = [
   { to: '/', label: 'Chamados', perfis: null },
+  { to: '/tutoriais', label: 'Tutoriais', perfis: null },
   { to: '/historico', label: 'Histórico', perfis: EQUIPE },
   { to: '/agenda', label: 'Agenda técnica', perfis: EQUIPE },
   { to: '/equipamentos', label: 'Equipamentos', perfis: EQUIPE },

@@ -17,6 +17,7 @@ import Backups from './pages/Backups'
 import Historico from './pages/Historico'
 import TrocarSenha from './pages/TrocarSenha'
 import Relatorios from './pages/Relatorios'
+import Tutoriais from './pages/Tutoriais'
 
 function Layout({ children }) {
   return (
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="/trocar-senha" element={<RotaProtegida><TrocarSenha /></RotaProtegida>} />
         <Route path="/cadastro" element={<Cadastro />} />
         <Route path="/relatorios" element={<RotaProtegida perfisPermitidos={[PERFIS.ADMIN, PERFIS.ATENDENTE]}><Layout><Relatorios /></Layout></RotaProtegida>} />
+        <Route path="/tutoriais" element={<RotaProtegida><Layout><Tutoriais /></Layout></RotaProtegida>} />
 
         <Route
           path="/"
