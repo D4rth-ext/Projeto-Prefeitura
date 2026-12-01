@@ -1,178 +1,78 @@
-<div align="center">
+<p align="center">
+  <img src="docs/imagens/brasao-santana-do-livramento.png" alt="Brasão de Sant'Ana do Livramento" width="160">
+</p>
 
-<img src="docs/imagens/brasao-santana-do-livramento.png" alt="Brasão de Sant'Ana do Livramento" width="180">
+<h1 align="center">Sistema de Controle de Manutenção</h1>
 
-# Sistema de Controle de Manutenção
+<p align="center">Prefeitura Municipal de Sant'Ana do Livramento</p>
 
-**Chamados e ordens de serviço de TI da Prefeitura Municipal de Sant'Ana do Livramento**
+## Sobre
 
-Do pedido do servidor até a entrega do equipamento: triagem, atendimento remoto, presencial ou em bancada, protocolo de backup e histórico completo.
+Sistema de chamados de TI da Prefeitura Municipal de Sant'Ana do Livramento. Cada pedido de suporte vira uma ordem de serviço (OS), que é acompanhada desde a abertura pelo servidor até a conclusão do atendimento ou a devolução do equipamento.
 
-<br>
+O sistema foi desenvolvido em parceria entre a Prefeitura e o IFSul, campus Santana do Livramento, no curso de Tecnologia em Análise e Desenvolvimento de Sistemas, no semestre 2026/2.
 
-![Java 21](https://img.shields.io/badge/Java-21-1F6B3F?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot 4](https://img.shields.io/badge/Spring_Boot-4.1-1F6B3F?style=for-the-badge&logo=springboot&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-1F6B3F?style=for-the-badge&logo=postgresql&logoColor=white)
-![React 18](https://img.shields.io/badge/React-18-1F6B3F?style=for-the-badge&logo=react&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-5-1F6B3F?style=for-the-badge&logo=vite&logoColor=white)
-![PWA](https://img.shields.io/badge/PWA-instal%C3%A1vel-1F6B3F?style=for-the-badge&logo=pwa&logoColor=white)
+## Funcionalidades
 
-[**Documentação**](docs/README.md) ·
-[**Como rodar**](#como-rodar) ·
-[**Arquitetura**](#arquitetura) ·
-[**Equipe**](#equipe)
+- Abertura de chamados pelos servidores, com um questionário rápido que ajuda a decidir se o problema pode ser resolvido por acesso remoto.
+- Triagem pela recepção do TI, que define a modalidade (remoto, presencial ou bancada), a prioridade e os técnicos responsáveis.
+- Registro do atendimento em uma linha do tempo, com diagnósticos, ações e orientações ao solicitante.
+- Recebimento de equipamentos na bancada, com protocolo de backup ou termo de ciência do risco de perda de dados, e controle da devolução e do descarte do backup.
+- Cadastro de setores, equipamentos e usuários, com aprovação dos autocadastros pelo administrador.
+- Agenda técnica, relatórios por status, modalidade e setor, e histórico de alterações que não pode ser editado.
+- Interface responsiva, que pode ser instalada como aplicativo (PWA) quando acessada por HTTPS.
 
-</div>
+## Perfis de acesso
 
-<br>
-
-## 📋 Sobre o projeto
-
-O setor de TI da Prefeitura recebe pedidos de suporte de todas as secretarias. Muitos problemas se resolvem por acesso remoto; outros exigem que o computador vá até a bancada do TI, e nesse caso os dados do usuário precisam ser protegidos.
-
-O sistema organiza esse trabalho em **ordens de serviço (OS)**:
-
-- o **servidor municipal** abre o chamado pelo navegador ou pelo celular e acompanha o andamento;
-- a **recepção do TI** faz a triagem e designa os técnicos;
-- os **técnicos** registram diagnóstico, ações e orientações numa linha do tempo;
-- quando o equipamento vai à bancada, o sistema exige o **protocolo de backup** (com backup ou com ciência do risco de perda de dados) e controla a devolução e o descarte dos dados.
-
-Projeto desenvolvido em parceria entre a **Prefeitura Municipal de Sant'Ana do Livramento** e o **IFSul — campus Santana do Livramento**, no curso de Tecnologia em Análise e Desenvolvimento de Sistemas (2026/2).
-
-## ✨ Funcionalidades
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-**🎫 Chamados**
-- Abertura com questionário rápido (liga? tem rede? AnyDesk?)
-- Preferência de backup informada já na abertura
-- Triagem com modalidade, prioridade e vários técnicos
-- Fluxo de status com regras validadas no servidor
-- Linha do tempo com diagnósticos, ações e orientações
-- Busca com filtros combinados e paginação
-
-</td>
-<td width="50%" valign="top">
-
-**🛠️ Bancada e backup**
-- Recebimento do equipamento com acessórios
-- Protocolo de backup ou termo de ciência de risco
-- Acompanhamento do backup até a devolução
-- Controle de descarte em até 30 dias após a entrega
-- Entrega registrada com o nome de quem retirou
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-**👥 Pessoas e cadastros**
-- Autocadastro de servidores com aprovação do administrador
-- Quatro perfis com permissões verificadas na API
-- Senha temporária gerada pelo administrador
-- Setores (com ramais e endereços) e equipamentos patrimoniados
-- Foto de perfil
-
-</td>
-<td width="50%" valign="top">
-
-**📊 Gestão**
-- Agenda técnica por técnico
-- Relatórios por status, modalidade e setor
-- OS atrasadas e descartes pendentes
-- Histórico imutável de todas as mudanças
-- Interface responsiva e instalável (PWA)
-
-</td>
-</tr>
-</table>
-
-## 👤 Perfis
-
-| Perfil | O que faz |
+| Perfil | Permissões |
 |---|---|
-| 🧑‍💼 **Solicitante** | Servidor municipal. Abre e acompanha os próprios chamados. |
-| 📞 **Atendente** | Recepção do TI. Abre chamados por telefone, faz triagem, recebe e entrega equipamentos. |
-| 🔧 **Técnico** | Atende as OS em que está designado e registra o trabalho. |
-| 🛡️ **Administrador** | Tudo o que o atendente faz, mais usuários, senhas e aprovação de cadastros. |
+| Solicitante | Abre e acompanha os próprios chamados |
+| Atendente | Abre chamados em nome de servidores, faz a triagem, recebe e entrega equipamentos |
+| Técnico | Atende as OS em que foi designado e registra o trabalho realizado |
+| Administrador | Tem as permissões do atendente e também gerencia usuários, senhas e aprovação de cadastros |
 
-## 🔄 Ciclo de uma OS
+## Tecnologias
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> RECEBIDO: abertura
-    RECEBIDO --> EM_ANALISE: triagem e início
-    EM_ANALISE --> AGUARDANDO_PECA: falta peça
-    AGUARDANDO_PECA --> EM_ANALISE
-    EM_ANALISE --> RECEBIDO: escalonar p/ bancada
-    EM_ANALISE --> FINALIZADO
-    FINALIZADO --> EM_ANALISE: reabrir
-    FINALIZADO --> ENTREGUE: devolução (bancada)
-    RECEBIDO --> CANCELADO
-    EM_ANALISE --> CANCELADO
-    ENTREGUE --> [*]
-    CANCELADO --> [*]
-```
-
-Diagrama simplificado. As regras de cada transição (quem pode, o que é exigido) estão em [docs/07-ordem-de-servico.md](docs/07-ordem-de-servico.md).
-
-<a id="arquitetura"></a>
-
-## 🏗️ Arquitetura
-
-```mermaid
-flowchart LR
-    U["🌐 Navegador<br/>computador ou celular"] -->|HTTP| N["Nginx :80"]
-    N -->|"/  arquivos estáticos"| F["Dashboard<br/>React + Vite"]
-    N -->|"/api  proxy reverso"| B["API REST<br/>Spring Boot"]
-    B -->|JDBC| D[("PostgreSQL")]
-    B -.->|Flyway| D
-```
-
-| Camada | Tecnologias |
+| Parte | Tecnologias |
 |---|---|
-| **Backend** | Java 21 · Spring Boot 4 (Web MVC, Security, Data JPA, Validation, Actuator) · JWT · Flyway |
-| **Banco** | PostgreSQL 14+ com migrações versionadas (`V1` … `V17`) |
-| **Frontend** | React 18 · React Router · Vite 5 · axios · Tabler Icons · PWA |
-| **Produção** | Servidor Linux · Nginx · systemd |
+| Backend | Java 21, Spring Boot 4 (Web MVC, Security, Data JPA, Validation), JWT, Flyway |
+| Banco de dados | PostgreSQL 14 ou superior |
+| Frontend | React 18, React Router, Vite 5, axios |
+| Produção | Servidor Linux com Nginx e systemd |
 
-## 📁 Estrutura
+Em produção, o Nginx serve os arquivos do frontend e encaminha as requisições de `/api` para o backend, que acessa o PostgreSQL. Os detalhes estão em [docs/12-implantacao-operacao.md](docs/12-implantacao-operacao.md).
+
+## Estrutura do repositório
 
 ```
-.
-├── docs/                  📚 documentação técnica (comece por aqui)
-├── manutencao-backend/    ☕ API em Java + Spring Boot
-├── dashboard-web/         ⚛️  interface em React + Vite
-├── TUTORIAL-USO-DO-SITE.md  manual de uso para os servidores
-└── antigo/                arquivos substituídos, só para consulta
+docs/                     documentação técnica
+manutencao-backend/       API em Java e Spring Boot
+dashboard-web/            interface em React e Vite
+TUTORIAL-USO-DO-SITE.md   manual de uso para os servidores
+antigo/                   documentos e builds substituídos, mantidos para consulta
 ```
 
-<a id="como-rodar"></a>
+## Executando localmente
 
-## 🚀 Como rodar
+Requisitos: JDK 21, Maven, Node.js 18 ou superior e PostgreSQL 14 ou superior.
 
-**Pré-requisitos:** JDK 21, Maven, Node.js 18+ e PostgreSQL 14+ (com ICU).
-
-**1. Banco de dados**
+Crie o banco de dados:
 
 ```sql
 CREATE USER manutencao WITH PASSWORD 'dev';
 CREATE DATABASE manutencao OWNER manutencao;
 ```
 
-**2. Backend** — na primeira execução, informe o administrador inicial:
+Inicie o backend. Na primeira execução, informe o administrador inicial:
 
 ```bash
 cd manutencao-backend
 APP_ADMIN_INICIAL_EMAIL=admin@local.test APP_ADMIN_INICIAL_SENHA=Admin1234 mvn spring-boot:run
 ```
 
-A API sobe em `http://localhost:8080` e o Flyway cria todas as tabelas.
+A API fica disponível em `http://localhost:8080`, e o Flyway cria as tabelas na inicialização.
 
-**3. Frontend**
+Em outro terminal, inicie o frontend:
 
 ```bash
 cd dashboard-web
@@ -180,64 +80,41 @@ npm ci
 npm run dev
 ```
 
-Acesse `http://localhost:3000` e entre com o administrador.
+O sistema fica disponível em `http://localhost:3000`.
 
-> Rodando pelo IntelliJ, Windows ou com outro banco? Veja o passo a passo completo em [docs/02-ambiente-local.md](docs/02-ambiente-local.md).
+Para executar pelo IntelliJ, no Windows ou com outra configuração de banco, consulte [docs/02-ambiente-local.md](docs/02-ambiente-local.md).
 
-**Testes**
+Testes:
 
 ```bash
 cd manutencao-backend && mvn test
 cd dashboard-web && npm test && npm run build
 ```
 
-## 📚 Documentação
+## Documentação
 
-A pasta [`docs/`](docs/README.md) reúne tudo o que é preciso para manter e evoluir o sistema:
+A pasta [docs](docs/README.md) contém a documentação para manutenção e evolução do sistema. Os pontos de partida mais usados são:
 
-| | |
-|---|---|
-| 🧭 [Visão geral](docs/01-visao-geral.md) | 🔐 [Segurança e permissões](docs/05-seguranca-permissoes.md) |
-| 💻 [Ambiente local](docs/02-ambiente-local.md) | 🗄️ [Banco de dados](docs/06-banco-de-dados.md) |
-| ⚙️ [Configuração](docs/03-configuracao.md) | 🎫 [Ordem de serviço](docs/07-ordem-de-servico.md) |
-| 🧱 [Arquitetura do backend](docs/04-arquitetura-backend.md) | 🔌 [Referência da API](docs/09-api-referencia.md) |
-| ⚛️ [Frontend](docs/10-frontend.md) | 🚢 [Implantação e operação](docs/12-implantacao-operacao.md) |
-| 🧪 [Testes](docs/11-testes.md) | 🍳 [Receitas passo a passo](docs/13-receitas.md) |
-| 🤝 [Como contribuir](docs/17-como-contribuir.md) | 🆘 [Solução de problemas](docs/19-solucao-de-problemas.md) |
+- [Visão geral](docs/01-visao-geral.md)
+- [Ambiente local](docs/02-ambiente-local.md)
+- [Arquitetura do backend](docs/04-arquitetura-backend.md)
+- [Segurança e permissões](docs/05-seguranca-permissoes.md)
+- [Ordem de serviço](docs/07-ordem-de-servico.md)
+- [Referência da API](docs/09-api-referencia.md)
+- [Implantação e operação](docs/12-implantacao-operacao.md)
+- [Solução de problemas](docs/19-solucao-de-problemas.md)
 
-Vai assumir o projeto? Comece pela [passagem de equipe](docs/18-passagem-de-equipe.md).
+Quem for assumir o projeto deve começar pela [passagem de equipe](docs/18-passagem-de-equipe.md).
 
-<a id="equipe"></a>
+## Equipe
 
-## 👥 Equipe
+- Angelo Pinto Dutra Filho: backend
+- Bruno Valério Costa: frontend e PWA
 
-<table>
-<tr>
-<td align="center" width="50%">
-<b>Angelo Pinto Dutra Filho</b><br>
-<sub>Backend · banco de dados · segurança</sub>
-</td>
-<td align="center" width="50%">
-<b>Bruno Valério Costa</b><br>
-<sub>Frontend · PWA</sub>
-</td>
-</tr>
-</table>
+Orientação: Prof.ª Karine Nora Dias e Prof. Vinicius Bittencourt da Silva, IFSul campus Santana do Livramento.
 
-**Orientação:** Prof.ª Karine Nora Dias e Prof. Vinicius Bittencourt da Silva — IFSul, campus Santana do Livramento
+## Uso e licença
 
-## ⚖️ Uso e licença
+O software foi desenvolvido com base em um acordo de cooperação acadêmica entre a Prefeitura Municipal de Sant'Ana do Livramento e o IFSul. Pelo acordo, o software é registrado em nome do IFSul e a Prefeitura tem licença de uso gratuita e permanente. Não é permitido vender, licenciar ou explorar o software comercialmente. O software é fornecido no estado em que se encontra, sem garantias.
 
-Este software foi desenvolvido no âmbito de um acordo de cooperação acadêmica entre a Prefeitura Municipal de Sant'Ana do Livramento e o IFSul.
-
-- O software é registrado em nome do **IFSul**.
-- A **Prefeitura Municipal de Sant'Ana do Livramento** tem licença de uso gratuita e permanente.
-- **Não é permitido** vender, licenciar ou explorar o software comercialmente.
-- O software é fornecido no estado em que se encontra, sem garantias.
-
-O brasão é símbolo oficial do município de Sant'Ana do Livramento e é usado aqui apenas para identificar o sistema da Prefeitura.
-
-<div align="center">
-<br>
-<sub>Feito em Sant'Ana do Livramento — RS 🇧🇷</sub>
-</div>
+O brasão é símbolo oficial do município e aparece aqui apenas para identificar o sistema da Prefeitura.
