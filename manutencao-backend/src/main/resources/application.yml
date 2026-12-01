@@ -32,3 +32,11 @@ app:
 
 server:
   port: ${PORT:8080}
+  # Em produção o Nginx repassa as requisições a partir de 127.0.0.1. Sem isto, todos
+  # os usuários teriam o mesmo endereço e o limite de tentativas de login seria global.
+  # O Tomcat passa a usar o IP real enviado no cabeçalho X-Forwarded-For, mas só
+  # confia nesse cabeçalho quando a requisição vem do próprio servidor (o Nginx).
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      internal-proxies: '127\.0\.0\.1|0:0:0:0:0:0:0:1|::1'

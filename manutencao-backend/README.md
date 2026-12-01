@@ -1,15 +1,10 @@
-# Backend
+# manutencao-backend
 
-## Executar localmente
+API do Sistema de Controle de Manutenção (Java 21, Spring Boot, PostgreSQL).
 
-Com PostgreSQL local iniciado e o banco `manutencao` criado, execute na pasta `manutencao-backend`:
-
-```powershell
-mvn spring-boot:run
+```bash
+mvn spring-boot:run   # perfil local, API em http://localhost:8080
+mvn test
 ```
 
-O Maven ativa o perfil `local` nesse comando. Ele usa `DB_PASSWORD=dev` e uma chave JWT apenas para desenvolvimento quando não há variáveis de ambiente definidas. Se seu banco usa outros dados, defina `DB_URL`, `DB_USER` e `DB_PASSWORD`.
-
-## Produção
-
-Não use o perfil `local` em produção. Configure `DB_URL`, `DB_USER`, `DB_PASSWORD` e uma `JWT_SECRET` privada, forte e com pelo menos 32 bytes. Execute a aplicação sem o perfil `local`.
+Toda a documentação técnica está em [`../docs/`](../docs/README.md). Para começar: [ambiente local](../docs/02-ambiente-local.md), [arquitetura do backend](../docs/04-arquitetura-backend.md) e [configuração](../docs/03-configuracao.md).
