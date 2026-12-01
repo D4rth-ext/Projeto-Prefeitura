@@ -83,7 +83,7 @@ export default function App() {
         <Route
           path="/setores"
           element={
-            <RotaProtegida>
+            <RotaProtegida perfisPermitidos={[PERFIS.ADMIN, PERFIS.ATENDENTE]}>
               <Layout><Setores /></Layout>
             </RotaProtegida>
           }
@@ -92,7 +92,7 @@ export default function App() {
         <Route
           path="/equipamentos"
           element={
-            <RotaProtegida>
+            <RotaProtegida perfisPermitidos={[PERFIS.ADMIN, PERFIS.ATENDENTE, PERFIS.TECNICO]}>
               <Layout><Equipamentos /></Layout>
             </RotaProtegida>
           }
