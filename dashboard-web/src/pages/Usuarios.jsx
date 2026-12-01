@@ -16,6 +16,10 @@ const LABEL_PERFIL = {
 }
 
 const celula = { padding: '13px 14px', borderBottom: '1px solid var(--border)' }
+const formatarExpiracao = valor => {
+  const data = new Date(valor)
+  return valor && !Number.isNaN(data.getTime()) ? data.toLocaleString('pt-BR') : 'não informada'
+}
 
 export default function Usuarios({ somentePendentes = false }) {
   const { usuario: logado } = useAuth()
@@ -242,7 +246,7 @@ export default function Usuarios({ somentePendentes = false }) {
 
         {senhaTemporaria && <section className="card" role="status" style={{ marginBottom: 16, border: '1px solid var(--green)' }}>
           <h2>Senha temporária de {senhaTemporaria.usuario.nome}</h2>
-          <p>Mostre esta senha uma vez à pessoa por um canal interno. Ela expira em {new Date(senhaTemporaria.expiraEm).toLocaleString()}.</p>
+          <p>Mostre esta senha uma vez à pessoa por um canal interno. Ela expira em {formatarExpiracao(senhaTemporaria.expiraEm)}.</p>
           <p style={{ fontFamily: 'monospace', fontSize: 18, userSelect: 'all' }}>{senhaTemporaria.senhaTemporaria}</p>
           <button type="button" className="btn-secondary" onClick={() => setSenhaTemporaria(null)}>Fechar e apagar da tela</button>
         </section>}

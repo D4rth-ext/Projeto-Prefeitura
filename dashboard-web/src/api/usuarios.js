@@ -6,7 +6,7 @@ export function alterarSetorUsuario(id, setorId) {
 
 // PATCH /usuarios/:id/senha — Admin redefine a senha de outro usuário.
 export function redefinirSenhaUsuario(id, dados) {
-  return api.patch(`/usuarios/${id}/senha`, dados)
+  return api.patch(`/usuarios/${id}/senha`, dados).then(r => r.data)
 }
 
 // GET /usuarios — só ADMIN. Lista toda a equipe (e solicitantes, se vierem juntos)
