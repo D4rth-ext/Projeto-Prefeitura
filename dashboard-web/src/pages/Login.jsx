@@ -9,6 +9,7 @@ export default function Login() {
   const [params] = useSearchParams()
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
+  const [mostrarSenha, setMostrarSenha] = useState(false)
   const [erro, setErro] = useState(null)
   const [carregando, setCarregando] = useState(false)
 
@@ -53,15 +54,27 @@ export default function Login() {
         </div>
         <div className="field" style={{ marginBottom: 8 }}>
           <label htmlFor="login-senha" style={{ fontSize: 15 }}>Senha</label>
-          <input
-            type="password"
-            id="login-senha"
-            autoComplete="current-password"
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-            required
-            style={{ height: 46, fontSize: 15 }}
-          />
+          <div style={{ position: 'relative', width: '100%' }}>
+            <input
+              type={mostrarSenha ? 'text' : 'password'}
+              id="login-senha"
+              autoComplete="current-password"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              required
+              style={{ height: 46, fontSize: 15, paddingRight: 48 }}
+            />
+            <button
+              type="button"
+              aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+              aria-pressed={mostrarSenha}
+              aria-controls="login-senha"
+              onClick={() => setMostrarSenha(visivel => !visivel)}
+              style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', border: 0, background: 'transparent', color: 'var(--text-secondary)', padding: 8, cursor: 'pointer' }}
+            >
+              <i className={mostrarSenha ? 'ti ti-eye-off' : 'ti ti-eye'} aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         <p style={{ textAlign: 'right', marginTop: 0, marginBottom: 16 }}>
