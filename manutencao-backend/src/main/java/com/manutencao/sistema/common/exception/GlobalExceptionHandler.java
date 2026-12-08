@@ -4,15 +4,23 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.server.ResponseStatusException;
 
-/** Converte qualquer exceção da API no formato único ApiError. */
+/**
+ * Converte qualquer exceção da API no formato único ApiError, para todos os controllers.
+ * Antes, parte destes handlers ficava num OrdemServicoExceptionHandler restrito a alguns
+ * controllers, e o login (401/429) respondia no formato padrão do Spring.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -38,6 +46,12 @@ public class GlobalExceptionHandler {
         return resposta(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage(), req, List.of());
     }
 
+    /** 401, 403 e 429 lançados pelos services e pelo login, com a mensagem informada. */
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiError> status(ResponseStatusException ex, HttpServletRequest req) {
+        return resposta(ex.getStatusCode(), ex.getReason(), req, List.of());
+    }
+
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ApiError> arquivoMuitoGrande(HttpServletRequest req) {
         return resposta(
@@ -54,6 +68,25 @@ public class GlobalExceptionHandler {
                 .map(e -> new ApiError.CampoInvalido(e.getField(), e.getDefaultMessage()))
                 .toList();
         return resposta(HttpStatus.BAD_REQUEST, "Dados inválidos. Verifique os campos informados.", req, campos);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiError> jsonInvalido(HttpServletRequest req) {
+        return resposta(HttpStatus.BAD_REQUEST,
+                "JSON inválido. Verifique os tipos dos campos e os valores permitidos.", req, List.of());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> parametroInvalido(HttpServletRequest req) {
+        return resposta(HttpStatus.BAD_REQUEST,
+                "Parâmetro inválido. Confira IDs, datas e valores permitidos.", req, List.of());
+    }
+
+    /** Duas gravações simultâneas no mesmo registro com @Version (OS, agendamento). */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ApiError> concorrencia(HttpServletRequest req) {
+        return resposta(HttpStatus.CONFLICT,
+                "O registro foi alterado por outra pessoa. Consulte novamente antes de salvar.", req, List.of());
     }
 
     /** Rede de segurança: a constraint do banco é a palavra final sobre duplicidade. */

@@ -33,8 +33,3 @@ export function atualizarSetor(id, dados) {
 export function excluirSetor(id) {
   return api.delete(`/setores/${id}`).then((r) => r.data)
 }
-
-// RF01.4 — histórico de chamados/atendimentos do setor
-export function buscarHistoricoSetor(id) {
-  return api.get(`/setores/${id}/historico`).then((r) => r.data)
-}

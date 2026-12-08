@@ -1,16 +1,11 @@
-# v0 sandbox internal files
-__v0_runtime_loader.js
-__v0_devtools.tsx
-__v0_jsx-dev-runtime.ts
-.snowflake/
-.design-cache/
-.v0-trash/
-.vercel/
+# Dependências e build (o build é gerado na hora de publicar)
+node_modules
+dist
 
-# Environment variables
+# Variáveis de ambiente locais
 .env*.local
 
-# Common ignores
-node_modules
-.next/
+# Sistema operacional e editores
 .DS_Store
+.vscode/
+.idea/

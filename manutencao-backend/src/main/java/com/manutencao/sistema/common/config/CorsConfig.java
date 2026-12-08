@@ -8,8 +8,9 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Libera o dashboard do Bruno (outra origem/porta) a chamar esta API.
- * Ajuste a lista de origens se ele rodar em outra porta.
+ * Libera o dashboard em desenvolvimento (outra porta) a chamar esta API diretamente.
+ * Em produção não é usado: o Nginx serve o dashboard e a API na mesma origem.
+ * Acrescente uma origem aqui só se o frontend passar a ser hospedado em outro endereço.
  */
 @Configuration
 public class CorsConfig {
@@ -19,8 +20,7 @@ public class CorsConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(List.of(
                 "http://localhost:5173",
-                "http://localhost:3000",
-                "https://investor-src-calculators-descending.trycloudflare.com"
+                "http://localhost:3000"
         ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
